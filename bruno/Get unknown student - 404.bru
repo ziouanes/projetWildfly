@@ -1,0 +1,21 @@
+meta {
+  name: Get unknown student - 404
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/students/999
+  body: none
+  auth: none
+}
+
+
+tests {
+  test("status is 404", function() {
+    expect(res.getStatus()).to.equal(404);
+  });
+  test("returns an error message", function() {
+    expect(res.getBody().error).to.equal("Student 999 not found");
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Get created student
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/students/{{createdId}}
+  body: none
+  auth: none
+}
+
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("is the student we created", function() {
+    expect(res.getBody().nom).to.equal("Benali");
+  });
+}

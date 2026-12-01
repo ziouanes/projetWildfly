@@ -1,0 +1,18 @@
+meta {
+  name: Delete student
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}/students/{{createdId}}
+  body: none
+  auth: none
+}
+
+
+tests {
+  test("status is 204 No Content", function() {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

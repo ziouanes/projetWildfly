@@ -1,0 +1,18 @@
+meta {
+  name: Search without nom - 400
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/students/search
+  body: none
+  auth: none
+}
+
+
+tests {
+  test("status is 400", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

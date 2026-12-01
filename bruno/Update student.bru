@@ -1,0 +1,27 @@
+meta {
+  name: Update student
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{baseUrl}}/students/{{createdId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nom": "Benali",
+    "prenom": "Karim"
+  }
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("prenom was updated", function() {
+    expect(res.getBody().prenom).to.equal("Karim");
+  });
+}

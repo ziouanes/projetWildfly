@@ -1,0 +1,21 @@
+meta {
+  name: Count students
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/students/count
+  body: none
+  auth: none
+}
+
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("returns a count", function() {
+    expect(res.getBody().count).to.be.a("number");
+  });
+}

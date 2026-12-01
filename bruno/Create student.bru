@@ -1,0 +1,36 @@
+meta {
+  name: Create student
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/students
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nom": "Benali",
+    "prenom": "Youssef",
+    "dateNaissance": "2005-01-15"
+  }
+}
+
+script:post-response {
+  // save the new id so the next requests can use it
+  bru.setVar("createdId", res.getBody().id);
+}
+tests {
+  test("status is 201 Created", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+  test("returns the new student with an id", function() {
+    const s = res.getBody();
+    expect(s.id).to.be.a("number");
+    expect(s.nom).to.equal("Benali");
+    expect(s.prenom).to.equal("Youssef");
+    expect(s.dateNaissance).to.equal("2005-01-15");
+  });
+}

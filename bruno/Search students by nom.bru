@@ -1,0 +1,23 @@
+meta {
+  name: Search students by nom
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/students/search?nom=ben
+  body: none
+  auth: none
+}
+
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("every result contains 'ben' in nom", function() {
+    const body = res.getBody();
+    expect(body).to.be.an("array");
+    body.forEach(s => expect(s.nom.toLowerCase()).to.contain("ben"));
+  });
+}

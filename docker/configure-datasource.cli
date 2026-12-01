@@ -1,0 +1,23 @@
+# Runs once while the Docker image is built: adds the MySQL driver and the StudentDS datasource to WildFly.
+# Connection values come from environment variables when the container starts (defaults after the ':').
+embed-server --std-out=echo --server-config=standalone.xml
+
+module add --name=com.mysql --resources=/tmp/mysql-connector-j.jar --dependencies=javax.api,javax.transaction.api
+
+/subsystem=datasources/jdbc-driver=mysql:add(driver-name=mysql, driver-module-name=com.mysql, driver-xa-datasource-class-name=com.mysql.cj.jdbc.MysqlXADataSource)
+
+/subsystem=datasources/data-source=StudentDS:add( \
+    jndi-name=java:jboss/datasources/StudentDS, \
+    driver-name=mysql, \
+    connection-url="jdbc:mysql://${env.DB_HOST:mysql_db}:${env.DB_PORT:3306}/${env.DB_NAME:DB_DWM_FTA_ISGA}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC", \
+    user-name="${env.DB_USER:root}", \
+    password="${env.DB_PASSWORD:root}", \
+    min-pool-size=1, \
+    max-pool-size=10, \
+    validate-on-match=true, \
+    background-validation=false, \
+    valid-connection-checker-class-name=org.jboss.jca.adapters.jdbc.extensions.mysql.MySQLValidConnectionChecker, \
+    exception-sorter-class-name=org.jboss.jca.adapters.jdbc.extensions.mysql.MySQLExceptionSorter \
+)
+
+stop-embedded-server

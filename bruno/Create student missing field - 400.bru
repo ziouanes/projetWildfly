@@ -1,0 +1,26 @@
+meta {
+  name: Create student missing field - 400
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/students
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nom": "SansPrenom"
+  }
+}
+
+tests {
+  test("status is 400", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+  test("returns an error message", function() {
+    expect(res.getBody().error).to.contain("required");
+  });
+}
