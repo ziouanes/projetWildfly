@@ -1,0 +1,28 @@
+meta {
+  name: Update course
+  type: http
+  seq: 20
+}
+
+put {
+  url: {{baseUrl}}/courses/{{createdCourseId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titre": "Bruno updated course",
+    "heures": 12,
+    "idProf": {{profId}}
+  }
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("title is updated", function() {
+    expect(res.getBody().titre).to.equal("Bruno updated course");
+  });
+}

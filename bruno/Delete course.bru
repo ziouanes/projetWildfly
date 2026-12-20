@@ -1,0 +1,17 @@
+meta {
+  name: Delete course
+  type: http
+  seq: 21
+}
+
+delete {
+  url: {{baseUrl}}/courses/{{createdCourseId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 204", function() {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

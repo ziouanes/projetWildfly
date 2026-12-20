@@ -1,0 +1,24 @@
+meta {
+  name: Get all courses
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/courses
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("returns courses with the professor name", function() {
+    const body = res.getBody();
+    expect(body).to.be.an("array");
+    expect(body.length).to.be.at.least(1);
+    body.forEach(c => expect(c).to.include.keys("id", "titre"));
+    expect(body.some(c => c.nomProf)).to.equal(true);
+  });
+}

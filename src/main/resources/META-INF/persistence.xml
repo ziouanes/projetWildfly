@@ -8,6 +8,8 @@
         <!-- Datasource created in WildFly by docker/configure-datasource.cli -->
         <jta-data-source>java:jboss/datasources/StudentDS</jta-data-source>
         <class>projetWdfly.Student</class>
+        <class>projetWdfly.Course</class>
+        <class>projetWdfly.Professor</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <properties>
             <!-- The tables already exist: never create, alter or drop them -->

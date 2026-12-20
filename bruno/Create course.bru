@@ -1,0 +1,34 @@
+meta {
+  name: Create course
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{baseUrl}}/courses
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titre": "Bruno test course",
+    "description": "Created by Bruno",
+    "heures": 10,
+    "idProf": {{profId}}
+  }
+}
+
+script:post-response {
+  bru.setVar("createdCourseId", res.getBody().id);
+}
+
+tests {
+  test("status is 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+  test("returns the course with its professor", function() {
+    expect(res.getBody().id).to.be.a("number");
+    expect(res.getBody().nomProf).to.be.a("string");
+  });
+}

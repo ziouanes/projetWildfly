@@ -1,0 +1,26 @@
+meta {
+  name: Get course by id
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{baseUrl}}/courses/1
+  body: none
+  auth: none
+}
+
+script:post-response {
+  // reuse this professor when creating a course
+  bru.setVar("profId", res.getBody().idProf);
+}
+
+tests {
+  test("status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("returns course 1", function() {
+    expect(res.getBody().id).to.equal(1);
+    expect(res.getBody()).to.have.property("titre");
+  });
+}

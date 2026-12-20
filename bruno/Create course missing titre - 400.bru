@@ -1,0 +1,23 @@
+meta {
+  name: Create course missing titre - 400
+  type: http
+  seq: 23
+}
+
+post {
+  url: {{baseUrl}}/courses
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "heures": 10
+  }
+}
+
+tests {
+  test("status is 400", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

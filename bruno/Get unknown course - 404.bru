@@ -1,0 +1,20 @@
+meta {
+  name: Get unknown course - 404
+  type: http
+  seq: 18
+}
+
+get {
+  url: {{baseUrl}}/courses/999
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 404", function() {
+    expect(res.getStatus()).to.equal(404);
+  });
+  test("returns an error message", function() {
+    expect(res.getBody().error).to.equal("Course 999 not found");
+  });
+}

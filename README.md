@@ -48,6 +48,10 @@ JSON response: {"id":1,"nom":"Mehdi","prenom":"Mehdi","dateNaissance":"2004-12-2
 | `IDao.java` | Interface that lists the data operations (find, search, save, update, delete, count, hasCourses) |
 | `DaoImpl.java` | `@Stateless` EJB that implements `IDao` with JPA (`EntityManager`). WildFly opens and commits a transaction for every method |
 | `StudentRest.java` | The REST controller with all the `/api/students` endpoints. WildFly injects the DAO with `@Inject` |
+| `Course.java`, `Professor.java` | JPA entities mapped to the tables `courses` and `professors` |
+| `ICourseDao.java`, `CourseDaoImpl.java` | Data operations for the courses and their professor |
+| `CourseInput.java` | The JSON body accepted by POST and PUT `/api/courses` |
+| `CourseRest.java` | The REST controller for `/api/courses` |
 | `resources/META-INF/persistence.xml` | JPA settings: uses the datasource `StudentDS`, with `hbm2ddl.auto=none` so the existing tables are **never changed** |
 | `docker/configure-datasource.cli` | WildFly CLI script, run during `docker build`, that installs the MySQL driver and creates the datasource `StudentDS` |
 
@@ -79,10 +83,20 @@ Base URL: **`http://localhost:8080/projetWildfly/api`**
 | POST | `/students` | Create a student (the server chooses the id) | **201**, **400** if `nom`/`prenom` is missing |
 | PUT | `/students/{id}` | Update a student | 200, 400, **404** |
 | DELETE | `/students/{id}` | Delete a student | **204**, **404**, **409** if the student is enrolled in courses (`course_student`) |
+| GET | `/courses` | List all courses with the professor name | 200 |
+| GET | `/courses/{id}` | Get one course with the professor name | 200, **404** if not found |
+| POST | `/courses` | Create a course | **201**, **400** if the data is invalid |
+| PUT | `/courses/{id}` | Replace a course (a field you leave out becomes empty) | 200, 400, **404** |
+| DELETE | `/courses/{id}` | Delete a course | **204**, **404**, **409** if students are enrolled |
 
 JSON body for POST / PUT:
 ```json
 { "nom": "Benali", "prenom": "Youssef", "dateNaissance": "2005-01-15" }
+```
+
+JSON body for POST / PUT on courses (only `titre` is required, `idProf` must exist in `professors`):
+```json
+{ "titre": "Flutter", "description": "Mobile apps", "heures": 30, "idProf": 1 }
 ```
 
 Error responses look like this:
@@ -189,6 +203,15 @@ docker logs wildfly-app
 | 13 | Search without nom | **400** |
 | 14 | Update unknown student | **404** |
 | 15 | Delete unknown student | **404** |
+| 16 | Get all courses | 200 + courses with professor name |
+| 17 | Get course by id (1) | 200 + course 1 |
+| 18 | Get unknown course (999) | **404** |
+| 19 | Create course | 201 + new id (saved as `createdCourseId`) |
+| 20 | Update course | 200 + new title |
+| 21 | Delete course | 204 |
+| 22 | Get deleted course | **404** |
+| 23 | Create course missing titre | **400** |
+| 24 | Create course unknown prof | **400** |
 
 Requests 6 to 10 form a chain: **Create** saves the new id with `bru.setVar("createdId", ...)`, and the next requests use `{{createdId}}`.
 

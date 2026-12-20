@@ -1,0 +1,24 @@
+meta {
+  name: Create course unknown prof - 400
+  type: http
+  seq: 24
+}
+
+post {
+  url: {{baseUrl}}/courses
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titre": "Bruno test course",
+    "idProf": 999999
+  }
+}
+
+tests {
+  test("status is 400", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+}
