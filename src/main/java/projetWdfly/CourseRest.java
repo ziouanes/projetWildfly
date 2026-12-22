@@ -3,6 +3,7 @@ package projetWdfly;
 import java.net.URI;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import javax.enterprise.context.RequestScoped;
 import javax.inject.Inject;
 import javax.ws.rs.Consumes;
@@ -73,6 +74,37 @@ public class CourseRest {
                     "Course " + id + " has enrolled students (course_student) and cannot be deleted");
         }
         return dao.delete(id) ? Response.noContent().build() : notFound(id);
+    }
+
+    // GET /api/courses/enrollments  -> every (course, student) pair of course_student
+    @GET
+    @Path("/enrollments")
+    public List<Map<String, Long>> getEnrollments() {
+        return dao.findEnrollments();
+    }
+
+    // PUT /api/courses/{id}/students/{idStudent}  -> 204 or 404 (enrolls the student)
+    @PUT
+    @Path("/{id: \\d+}/students/{idStudent: \\d+}")
+    public Response enroll(@PathParam("id") Long id, @PathParam("idStudent") Long idStudent) {
+        if (dao.findById(id) == null) {
+            return notFound(id);
+        }
+        if (!dao.studentExists(idStudent)) {
+            return error(Response.Status.NOT_FOUND, "Student " + idStudent + " not found");
+        }
+        dao.enroll(id, idStudent);
+        return Response.noContent().build();
+    }
+
+    // DELETE /api/courses/{id}/students/{idStudent}  -> 204 or 404 (removes the student from the course)
+    @DELETE
+    @Path("/{id: \\d+}/students/{idStudent: \\d+}")
+    public Response unenroll(@PathParam("id") Long id, @PathParam("idStudent") Long idStudent) {
+        return dao.unenroll(id, idStudent)
+                ? Response.noContent().build()
+                : error(Response.Status.NOT_FOUND,
+                        "Student " + idStudent + " is not enrolled in course " + id);
     }
 
     /** Returns the error message, or null if the input is valid. */
